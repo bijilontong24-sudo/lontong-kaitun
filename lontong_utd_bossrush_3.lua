@@ -309,6 +309,7 @@ end
 
 -- the stats box shows this line
 local function status(text) env.LONTONG_STATUS = text note(text) end
+status("Boss Rush 3 v1.0.2 started")
 
 if CONFIG.AutoBuild and SpawnTower and UpgradeTower and SellTower then
     local lastProgress = os.clock()
@@ -360,15 +361,18 @@ end
 
 if CONFIG.AutoReplay then
     local shownFor = 0
+    local lastReplay = -1000
     loop("Auto Replay", 0.5, function()
         if endScreenShown() then
             retired = {}
             done = {}
             skipUntil = {}
             shownFor = shownFor + 0.5
-            -- wait a moment so the screen is really up before pressing replay
-            if shownFor >= 1.5 then
-                note("Match ended, replaying")
+            -- wait a moment so the screen is really up, then press replay ONCE like a player does.
+            -- Pressing it again and again makes the game start several teleports at the same time.
+            if shownFor >= 1.5 and os.clock() - lastReplay > 15 then
+                lastReplay = os.clock()
+                status("Match ended, replaying")
                 fire(ReplayRemote)
             end
         else
